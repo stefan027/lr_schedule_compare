@@ -65,6 +65,8 @@ scheduler_names = st.pills(
 )
 if "Sequential scheduler" in scheduler_names and "Sequential scheduler" not in st.session_state.scheduler_list:
     st.session_state.sequential_modified = True
+if "Sequential scheduler" not in scheduler_names and "Sequential scheduler" in st.session_state.scheduler_list:
+    _ = st.session_state.scheduler_params.pop("SequentialLR", None)
 st.session_state.scheduler_list = set(scheduler_names)
 for name in scheduler_names:
     if name not in st.session_state.scheduler_params:
@@ -268,7 +270,9 @@ if len(scheduler_names) > 0:
         lrs_["Step"] = list(range(1, steps + 1))
         st.line_chart(lrs_, x="Step", y_label="Learning Rate", use_container_width=True)
 
-    tabs = st.tabs([n for n in scheduler_names if n != "Sequential scheduler"])
-    for name, tab in zip(scheduler_names, tabs):
-        with tab:
-            build_param_update_form(name, st.session_state.scheduler_params)
+    names_ = [n for n in scheduler_names if n != "Sequential scheduler"]
+    if len(names_) > 0:
+        tabs = st.tabs(names_)
+        for name, tab in zip(scheduler_names, tabs):
+            with tab:
+                build_param_update_form(name, st.session_state.scheduler_params)
